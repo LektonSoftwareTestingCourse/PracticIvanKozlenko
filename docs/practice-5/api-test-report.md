@@ -81,4 +81,3 @@
 
 - `services/api-tests/target/practice-5/practice5-694ddc9b256b/mutations/com.processing.api.LoggerContractTest.txt` — падения проверок дедупликации и текста конфликта.
 - `services/api-tests/target/practice-5/practice5-694ddc9b256b/mutations/com.processing.api.SearchContractTest.txt` — падение проверки имени CSV-файла.
-
