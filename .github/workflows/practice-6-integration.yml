@@ -1,0 +1,47 @@
+name: Practice 6 integration tests
+
+on:
+  push:
+    branches: [lab-6, 'practice-6-*']
+  workflow_dispatch:
+
+jobs:
+  integration-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: services/**/pom.xml
+      - name: Verify twice on the same runner
+        shell: bash
+        run: |
+          modules=(card-management authorization transaction-logger integration-tests)
+          for run in 1 2; do
+            reports="$RUNNER_TEMP/practice-6/run-$run"
+            mkdir -p "$reports"
+            for module in "${modules[@]}"; do
+              rm -rf "services/$module/target/failsafe-reports"
+            done
+            result=0
+            mvn -B -f services/pom.xml -Pintegration-tests verify 2>&1 | tee "$reports/maven.log" || result=$?
+            for module in "${modules[@]}"; do
+              source="services/$module/target/failsafe-reports"
+              if [[ -d "$source" ]]; then
+                cp -r "$source" "$reports/$module"
+              fi
+            done
+            if (( result != 0 )); then
+              exit "$result"
+            fi
+          done
+      - name: Save both runs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: practice-6-integration-reports
+          path: ${{ runner.temp }}/practice-6
